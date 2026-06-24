@@ -1,0 +1,25 @@
+# Copy this file to:
+#   ~/.config/default-browser-hook/config.toml
+#
+# Rules are evaluated from top to bottom. The first matching rule wins.
+
+default = "chrome"
+
+[browsers]
+firefox = ["firefox", "--new-tab"]
+chrome = ["google-chrome", "--new-tab"]
+
+[[rules]]
+name = "vscode-to-firefox"
+caller_regex = "(^|/)code$|(^|/)code-insiders$"
+browser = "firefox"
+
+[[rules]]
+name = "youtube-to-firefox"
+url_regex = "www\\.youtube\\.com"
+browser = "firefox"
+
+[[rules]]
+name = "github-to-chrome"
+url_regex = "github\\.com"
+browser = "chrome"

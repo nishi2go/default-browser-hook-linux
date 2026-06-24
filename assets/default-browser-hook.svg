@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Default Browser Hook">
+  <defs>
+    <linearGradient id="bg" x1="18" y1="18" x2="110" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#22c55e"/>
+      <stop offset="1" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="arrow" x1="31" y1="63" x2="98" y2="63" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#dbeafe"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <circle cx="64" cy="64" r="40" fill="none" stroke="#eff6ff" stroke-width="8"/>
+  <path d="M31 66c12-18 28-27 47-27h4V24l26 25-26 25V59h-4c-15 0-28 6-39 19z" fill="url(#arrow)"/>
+  <path d="M34 84c12 5 24 7 36 4 12-2 22-8 31-18" fill="none" stroke="#0f172a" stroke-opacity=".28" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="64" cy="64" r="13" fill="#0f172a" fill-opacity=".22"/>
+</svg>
