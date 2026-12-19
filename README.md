@@ -99,4 +99,4 @@ xdg-mime default default-browser-hook.desktop x-scheme-handler/https
 
 - Regex uses Go regexp syntax and is case-sensitive by default. Use `(?i)` for case-insensitive patterns.
 - Caller matching checks full Linux process ancestry through `/proc`.
-- Matching includes executable paths and basenames for each ancestor.
+- Matching evaluates each ancestor entry individually against executable paths, basenames, process names (`comm`), and script/app paths from `cmdline`.

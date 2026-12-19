@@ -3,7 +3,6 @@ package router
 import (
 	"fmt"
 	"regexp"
-	"strings"
 
 	"github.com/nishi2go/default-browser-hook-linux/internal/config"
 )
@@ -61,23 +60,31 @@ func (r Router) Match(url string, callers []string, browsers map[string][]string
 	if url == "" {
 		return Result{}, fmt.Errorf("url must not be empty")
 	}
-	callerText := strings.Join(callers, "\n")
 	for _, rule := range r.rules {
-		if rule.matches(url, callerText) {
+		if rule.matches(url, callers) {
 			return result(rule.browser, rule.label, browsers, url)
 		}
 	}
 	return result(r.defaultBrowser, "default", browsers, url)
 }
 
-func (r rule) matches(url, callerText string) bool {
-	if r.callerRegex != nil && !r.callerRegex.MatchString(callerText) {
+func (r rule) matches(url string, callers []string) bool {
+	if r.callerRegex != nil && !matchesCaller(r.callerRegex, callers) {
 		return false
 	}
 	if r.urlRegex != nil && !r.urlRegex.MatchString(url) {
 		return false
 	}
 	return true
+}
+
+func matchesCaller(re *regexp.Regexp, callers []string) bool {
+	for _, caller := range callers {
+		if re.MatchString(caller) {
+			return true
+		}
+	}
+	return false
 }
 
 func result(browser, label string, browsers map[string][]string, url string) (Result, error) {
