@@ -226,6 +226,188 @@ func TestAncestryFrom(t *testing.T) {
 			},
 			want: []string{"/usr/share/code/code", "code"},
 		},
+		{
+			name:     "stdin marker stops extraction",
+			startPID: 200,
+			specs: []fakeProcSpec{
+				{
+					pid:     200,
+					ppid:    1,
+					comm:    "python3",
+					exe:     "/usr/bin/python3.14",
+					cmdline: []string{"python3", "-", "file:/tmp/code"},
+				},
+			},
+			want: []string{"/usr/bin/python3.14", "python3.14", "python3"},
+		},
+		{
+			name:     "attached python inline code flag stops extraction",
+			startPID: 200,
+			specs: []fakeProcSpec{
+				{
+					pid:     200,
+					ppid:    1,
+					comm:    "python3",
+					exe:     "/usr/bin/python3.14",
+					cmdline: []string{"python3", "-cimport sys; print(sys.argv)", "/tmp/code"},
+				},
+			},
+			want: []string{"/usr/bin/python3.14", "python3.14", "python3"},
+		},
+		{
+			name:     "node eval with equals stops extraction",
+			startPID: 200,
+			specs: []fakeProcSpec{
+				{
+					pid:     200,
+					ppid:    1,
+					comm:    "node",
+					exe:     "/usr/bin/node",
+					cmdline: []string{"node", "--eval=console.log(1)", "/tmp/code"},
+				},
+			},
+			want: []string{"/usr/bin/node", "node"},
+		},
+		{
+			name:     "perl combined inline code flag stops extraction",
+			startPID: 200,
+			specs: []fakeProcSpec{
+				{
+					pid:     200,
+					ppid:    1,
+					comm:    "perl",
+					exe:     "/usr/bin/perl",
+					cmdline: []string{"perl", "-pe", "s/a/b/", "/tmp/code"},
+				},
+			},
+			want: []string{"/usr/bin/perl", "perl"},
+		},
+		{
+			name:     "node skips require operand before script",
+			startPID: 200,
+			specs: []fakeProcSpec{
+				{
+					pid:     200,
+					ppid:    1,
+					comm:    "node",
+					exe:     "/usr/bin/node",
+					cmdline: []string{"node", "--require", "/opt/preload.js", "/opt/launcher.js", "https://example.com/code"},
+				},
+			},
+			want: []string{"/usr/bin/node", "node", "/opt/launcher.js", "launcher.js"},
+		},
+		{
+			name:     "python skips W and X option operands before script",
+			startPID: 200,
+			specs: []fakeProcSpec{
+				{
+					pid:     200,
+					ppid:    1,
+					comm:    "python3",
+					exe:     "/usr/bin/python3.14",
+					cmdline: []string{"python3", "-W", "ignore", "-X", "dev", "/opt/launcher.py", "https://example.com/code"},
+				},
+			},
+			want: []string{"/usr/bin/python3.14", "python3.14", "python3", "/opt/launcher.py", "launcher.py"},
+		},
+		{
+			name:     "perl skips I operand and ignores e inside M module name",
+			startPID: 200,
+			specs: []fakeProcSpec{
+				{
+					pid:     200,
+					ppid:    1,
+					comm:    "perl",
+					exe:     "/usr/bin/perl",
+					cmdline: []string{"perl", "-I", "/opt/lib", "-MData::Dumper", "/opt/launcher.pl"},
+				},
+			},
+			want: []string{"/usr/bin/perl", "perl", "/opt/launcher.pl", "launcher.pl"},
+		},
+		{
+			name:     "bash skips combined option o operand before script",
+			startPID: 200,
+			specs: []fakeProcSpec{
+				{
+					pid:     200,
+					ppid:    1,
+					comm:    "bash",
+					exe:     "/usr/bin/bash",
+					cmdline: []string{"bash", "-euo", "pipefail", "/opt/launcher.sh"},
+				},
+			},
+			want: []string{"/usr/bin/bash", "bash", "/opt/launcher.sh", "launcher.sh"},
+		},
+		{
+			name:     "deno run extracts script after config option and subcommand",
+			startPID: 200,
+			specs: []fakeProcSpec{
+				{
+					pid:     200,
+					ppid:    1,
+					comm:    "deno",
+					exe:     "/usr/bin/deno",
+					cmdline: []string{"deno", "-c", "deno.json", "run", "--allow-net", "/opt/launcher.ts", "https://example.com/code"},
+				},
+			},
+			want: []string{"/usr/bin/deno", "deno", "/opt/launcher.ts", "launcher.ts"},
+		},
+		{
+			name:     "deno eval stops extraction",
+			startPID: 200,
+			specs: []fakeProcSpec{
+				{
+					pid:     200,
+					ppid:    1,
+					comm:    "deno",
+					exe:     "/usr/bin/deno",
+					cmdline: []string{"deno", "eval", "Deno.exit(0)", "/tmp/code"},
+				},
+			},
+			want: []string{"/usr/bin/deno", "deno"},
+		},
+		{
+			name:     "bun run skips cwd operand and extracts bare script filename",
+			startPID: 200,
+			specs: []fakeProcSpec{
+				{
+					pid:     200,
+					ppid:    1,
+					comm:    "bun",
+					exe:     "/usr/bin/bun",
+					cmdline: []string{"bun", "run", "--cwd", "/opt/app", "launcher.ts", "https://example.com/code"},
+				},
+			},
+			want: []string{"/usr/bin/bun", "bun", "launcher.ts"},
+		},
+		{
+			name:     "python accepts relative bare script filename",
+			startPID: 200,
+			specs: []fakeProcSpec{
+				{
+					pid:     200,
+					ppid:    1,
+					comm:    "python3",
+					exe:     "/usr/bin/python3.14",
+					cmdline: []string{"python3", "launcher.py", "https://example.com/code"},
+				},
+			},
+			want: []string{"/usr/bin/python3.14", "python3.14", "python3", "launcher.py"},
+		},
+		{
+			name:     "node accepts relative bare script filename",
+			startPID: 200,
+			specs: []fakeProcSpec{
+				{
+					pid:     200,
+					ppid:    1,
+					comm:    "node",
+					exe:     "/usr/bin/node",
+					cmdline: []string{"node", "launcher.js", "https://example.com/code"},
+				},
+			},
+			want: []string{"/usr/bin/node", "node", "launcher.js"},
+		},
 	}
 
 	for _, tt := range tests {
